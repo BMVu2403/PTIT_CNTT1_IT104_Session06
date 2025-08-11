@@ -1,64 +1,49 @@
 "use strict";
-//  Lớp Student 
 class Student {
     constructor(id, name) {
         this.id = id;
         this.name = name;
     }
-    getId() {
-        return this.id;
-    }
-    getName() {
-        return this.name;
-    }
+    getId() { return this.id; }
+    getName() { return this.name; }
+    toString() { return `${this.id} - ${this.name}`; }
 }
-//  Mảng chứa tất cả học sinh (ngoài lớp học) 
-let allStudents = [];
-//  Lớp Classroom 
 class Classroom {
-    constructor() {
+    constructor(className) {
+        this.className = className;
         this.students = [];
     }
-    // In danh sách học sinh trong lớp
     showStudents() {
-        console.log("Danh sách học sinh trong lớp:");
-        this.students.forEach(s => {
-            console.log(`- ID: ${s.getId()}, Name: ${s.getName()}`);
-        });
+        console.log(`== ${this.className} ==`);
+        if (!this.students.length)
+            return console.log("(no students)");
+        this.students.forEach((s, i) => console.log(`${i + 1}. ${s.toString()}`));
     }
-    // Thêm học sinh trực tiếp vào lớp
     addStudent(student) {
+        if (this.students.some(s => s.getId() === student.getId()))
+            return false;
         this.students.push(student);
+        return true;
     }
-    // Lọc học sinh theo ID trong lớp
     filterStudent(id) {
         return this.students.filter(s => s.getId() === id);
     }
-    // Thêm học sinh từ mảng allStudents vào lớp, rồi xóa khỏi allStudents
-    addStudentInClass(studentId) {
-        const index = allStudents.findIndex(s => s.getId() === studentId);
-        if (index !== -1) {
-            this.students.push(allStudents[index]);
-            allStudents.splice(index, 1); // Xóa khỏi allStudents
-        }
+    addStudentInClass(allStudents, id) {
+        const i = allStudents.findIndex(s => s.getId() === id);
+        if (i < 0)
+            return false;
+        return this.addStudent(allStudents.splice(i, 1)[0]);
     }
 }
-//  Khởi tạo 6 học sinh và thêm vào allStudents 
-allStudents.push(new Student(1, "An"), new Student(2, "Bình"), new Student(3, "Chi"), new Student(4, "Dũng"), new Student(5, "Hà"), new Student(6, "Khánh"));
-//  Tạo 2 lớp học 
-const classA = new Classroom();
-const classB = new Classroom();
-// Thêm 3 học sinh đầu vào classA
-classA.addStudentInClass(1);
-classA.addStudentInClass(2);
-classA.addStudentInClass(3);
-// Thêm 3 học sinh còn lại vào classB
-classB.addStudentInClass(4);
-classB.addStudentInClass(5);
-classB.addStudentInClass(6);
-//  Kiểm tra 
-console.log(" Lớp A:");
+const allStudents = [
+    new Student(1, "An"), new Student(2, "Bình"), new Student(3, "Chi"),
+    new Student(4, "Dũng"), new Student(5, "Hà"), new Student(6, "Linh"),
+];
+const classA = new Classroom("Class A");
+const classB = new Classroom("Class B");
+[1, 2, 3].forEach(id => classA.addStudentInClass(allStudents, id));
+[4, 5, 6].forEach(id => classB.addStudentInClass(allStudents, id));
 classA.showStudents();
-console.log("\n Lớp B:");
 classB.showStudents();
-console.log("\n allStudents còn lại ngoài lớp:", allStudents.length);
+console.log("Filter id=2 in Class A:", classA.filterStudent(2).map(s => s.toString()));
+console.log("All students left:", allStudents.length);
